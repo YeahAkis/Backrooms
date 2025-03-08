@@ -10,27 +10,34 @@ import org.bukkit.block.data.type.Slab;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
-public class BackroomsPlugin extends JavaPlugin implements CommandExecutor {
+public class BackroomsPlugin extends JavaPlugin implements CommandExecutor, Listener, TabCompleter {
 
     private boolean generating = false;
     private final Set<Location> generatedChunks = new HashSet<>();
     private final Random random = new Random();
     private static final int DEFAULT_BACKROOMS_Y_LEVEL = 232;
+
+    private int currentBackroomsYLevel = DEFAULT_BACKROOMS_Y_LEVEL;
     private static final int POOLROOMS_OFFSET = 64;
 
     @Override
     public void onEnable() {
         Objects.requireNonNull(this.getCommand("backrooms")).setExecutor(this);
+        Objects.requireNonNull(this.getCommand("backrooms")).setTabCompleter(this);
+        getServer().getPluginManager().registerEvents(this, this);
     }
 
     @Override
@@ -80,7 +87,44 @@ public class BackroomsPlugin extends JavaPlugin implements CommandExecutor {
         return true;
     }
 
+    @Override
+    public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
+        if (args.length == 1) {
+            return Arrays.asList("start", "stop");
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("start")) {
+            return Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
+
+    public void log(String message) {
+        getLogger().info(message);
+    }
+
+    @EventHandler
+    public void onEntityDamage(EntityDamageEvent event) {
+        if (!generating) return;
+
+        if (event.getEntity() instanceof Player player) {
+            if (event.getCause() == EntityDamageEvent.DamageCause.SUFFOCATION) {
+
+                Location safeLocation = findSafeBackroomsLocation(player.getLocation(), currentBackroomsYLevel);
+                if (safeLocation != null) {
+                    log("Safe location found: " + safeLocation);
+                    player.teleport(safeLocation);
+                    player.setGameMode(GameMode.ADVENTURE);
+                    player.playSound(player.getLocation(), "notion:music.level_0.enter", SoundCategory.MASTER, 1000000, 1);
+                    player.getInventory().clear();
+                    log("Player teleported to a safe location.");
+                } else {
+                    this.getLogger().warning("No safe location found for teleportation!");
+                }
+            }
+        }
+    }
+
     private void startGenerating(Player player, int backroomsYLevel) {
+        this.currentBackroomsYLevel = backroomsYLevel;
         new BukkitRunnable() {
             @Override
             public void run() {
@@ -88,9 +132,6 @@ public class BackroomsPlugin extends JavaPlugin implements CommandExecutor {
                     this.cancel();
                     return;
                 }
-
-                if (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE)
-                    checkAndTeleportIfSuffocating(player, backroomsYLevel);
 
                 Location location = player.getLocation().clone();
                 int radius = 4;
@@ -102,34 +143,12 @@ public class BackroomsPlugin extends JavaPlugin implements CommandExecutor {
 
                         if (!generatedChunks.contains(chunkLoc)) {
                             generatedChunks.add(chunkLoc);
-                            generateBackrooms(location.getWorld(), chunkX * 16, chunkZ * 16, backroomsYLevel);
-                            //(location.getWorld(), chunkX * 16, chunkZ * 16, backroomsYLevel);
+                            generateBackrooms(location.getWorld(), chunkX * 16, chunkZ * 16, currentBackroomsYLevel);
                         }
                     }
                 }
             }
         }.runTaskTimer(this, 0L, 20L);
-    }
-
-    private void checkAndTeleportIfSuffocating(Player player, int backroomsYLevel) {
-        if (!generating) return;
-
-        Block eyeBlock = player.getEyeLocation().getBlock();
-
-        if (!isBlockNonSolid(eyeBlock.getType())) {
-            this.getLogger().info("Player is suffocating, searching for a safe location...");
-
-            Location safeLocation = findSafeBackroomsLocation(player.getLocation(), backroomsYLevel);
-            if (safeLocation != null) {
-                player.teleport(safeLocation);
-                player.setGameMode(GameMode.ADVENTURE);
-                player.playSound(player.getLocation(), "notion:music.level_0.enter", SoundCategory.MASTER, 1000000, 1);
-                player.getInventory().clear();
-                this.getLogger().info("Player teleported to a safe location.");
-            } else {
-                this.getLogger().warning("No safe location found for teleportation!");
-            }
-        }
     }
 
     private Location findSafeBackroomsLocation(Location location, int backroomsYLevel) {
