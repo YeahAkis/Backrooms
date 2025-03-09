@@ -193,8 +193,23 @@ public class BackroomsPlugin extends JavaPlugin implements CommandExecutor, List
         int wallHeight = 4;
         int roomSize = 6;
 
-        if (random.nextDouble() < 0.025) {
+        // Chances
+        double officeChance = 0.5;
+        double emptyChance = 2.5;
+        double pillarChance = 0.75;
+
+        if (random.nextDouble() < officeChance / 100) {
             generateOfficeSpace(world, startX, startZ, backroomsYLevel, wallHeight);
+            return;
+        }
+
+        if (random.nextDouble() < emptyChance / 100) {
+            generateEmptyRoom(world, startX, startZ, backroomsYLevel, wallHeight);
+            return;
+        }
+
+        if (random.nextDouble() < pillarChance / 100) {
+            generatePillarRoom(world, startX, startZ, backroomsYLevel, wallHeight);
             return;
         }
 
@@ -244,6 +259,62 @@ public class BackroomsPlugin extends JavaPlugin implements CommandExecutor, List
         for (int x = startX; x < startX + 16; x += 4) {
             for (int z = startZ; z < startZ + 16; z += 4) {
                 Location loc = new Location(world, x, backroomsYLevel + wallHeight, z);
+                NexoBlocks.place("level_0_ceiling", loc);
+                world.getBlockAt(loc).setType(Material.SEA_LANTERN);
+            }
+        }
+    }
+
+    private void generateEmptyRoom(World world, int startX, int startZ, int height, int wallHeight) {
+        int roomSize = 32;
+
+        for (int x = startX; x < startX + roomSize; x++) {
+            for (int z = startZ; z < startZ + roomSize; z++) {
+                NexoBlocks.place("level_0_carpet", new Location(world, x, height, z));
+                NexoBlocks.place("level_0_ceiling", new Location(world, x, height + wallHeight, z));
+
+                for (int y = height + 1; y < height + wallHeight; y++) {
+                    world.getBlockAt(x, y, z).setType(Material.AIR);
+                }
+            }
+        }
+
+        for (int x = startX; x < startX + roomSize; x += 4) {
+            for (int z = startZ; z < startZ + roomSize; z += 4) {
+                Location loc = new Location(world, x, height + wallHeight, z);
+                NexoBlocks.place("level_0_ceiling", loc);
+                world.getBlockAt(loc).setType(Material.SEA_LANTERN);
+            }
+        }
+    }
+
+    private void generatePillarRoom(World world, int startX, int startZ, int height, int wallHeight) {
+        int roomSize = 32;
+
+        for (int x = startX; x < startX + roomSize; x++) {
+            for (int z = startZ; z < startZ + roomSize; z++) {
+                NexoBlocks.place("level_0_carpet", new Location(world, x, height, z));
+                NexoBlocks.place("level_0_ceiling", new Location(world, x, height + wallHeight, z));
+
+                for (int y = height + 1; y < height + wallHeight; y++) {
+                    world.getBlockAt(x, y, z).setType(Material.AIR);
+                }
+            }
+        }
+
+        for (int x = startX + 2; x < startX + roomSize; x += 4) {
+            for (int z = startZ + 2; z < startZ + roomSize; z += 4) {
+                NexoBlocks.place("level_0_wall_trim", new Location(world, x, height + 1, z));
+
+                for (int y = height + 2; y < height + wallHeight; y++) {
+                    NexoBlocks.place("level_0_wall", new Location(world, x, y, z));
+                }
+            }
+        }
+
+        for (int x = startX; x < startX + roomSize; x += 4) {
+            for (int z = startZ; z < startZ + roomSize; z += 4) {
+                Location loc = new Location(world, x, height + wallHeight, z);
                 NexoBlocks.place("level_0_ceiling", loc);
                 world.getBlockAt(loc).setType(Material.SEA_LANTERN);
             }
