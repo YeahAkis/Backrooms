@@ -2,7 +2,7 @@ name: BackroomsPlugin
 version: ${version}
 main: org.notionsmp.backroomsPlugin.BackroomsPlugin
 api-version: '1.21'
-authors: [ Akis ]
+authors: [ "Akis (discord: yeahakis)" ]
 dependencies:
   server:
     Nexo:
