@@ -3,7 +3,7 @@ version: ${version}
 main: org.notionsmp.backroomsPlugin.BackroomsPlugin
 api-version: '1.21'
 authors: [ Akis ]
-depend:
+softdepend:
   - Nexo
 commands:
   backrooms:

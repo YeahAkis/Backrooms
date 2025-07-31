@@ -1,0 +1,58 @@
+backrooms:
+  debug: false
+  generator:
+    # Default Y-level for Backrooms generation
+    default_y_level: 232
+    # Offset for Poolrooms generation relative to the default or selected Y-level
+    poolrooms_offset: 64
+    # Radius (in chunks) around the player to generate Backrooms
+    generation_radius: 4
+    # Default wall height for most Backrooms room types
+    wall_height: 4
+    # Default room size for general Backrooms generation
+    room_size: 6
+    chances:
+      # Chance (0.0-100.0) for an office space to generate
+      office: 0.5
+      # Chance (0.0-100.0) for an empty room to generate
+      empty: 2.5
+      # Chance (0.0-100.0) for a pillar room to generate
+      pillar: 0.75
+      # Chance (0.0-100.0) for decoration to be added in a room
+      decoration: 10.0 # This was 0.1 in the code, which is 10%
+    decoration:
+      # Minimum number of decorations to add in a decorated room
+      min_count: 1
+      # Maximum number of decorations to add in a decorated room
+      max_count: 3
+      # Radius within the room for decoration spawning
+      spawn_radius: 6
+    poolrooms:
+      # Size of Poolrooms sections
+      size: 32
+      # Wall height for Poolrooms
+      wall_height: 10
+      # Chance (0.0-100.0) for water to fill a block in Poolrooms
+      water_fill_chance: 50.0 # This was 0.5 in the code, which is 50%
+      # Spacing for pillars/walls in Poolrooms
+      pillar_spacing: 8
+    office:
+      # Size of Office Space sections
+      size: 32
+      # Spacing for walls in Office Space
+      wall_spacing: 8
+    # Blocks that will be used for the backrooms generation
+    blocks:
+      backrooms:
+        floor: level_0_carpet
+        ceiling: level_0_ceiling
+        wall_trim: level_0_wall_trim
+        wall: level_0_wall
+        light: SEA_LANTERN
+        decorations:
+          - FLOWER_POT
+          - RED_MUSHROOM
+          - BROWN_MUSHROOM
+          - REDSTONE_WIRE
+      poolrooms:
+        tiles: poolrooms_tiles
