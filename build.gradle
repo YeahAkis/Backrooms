@@ -1,36 +1,44 @@
 plugins {
+    id 'com.gradleup.shadow' version '8.3.0'
     id 'java'
+    id 'xyz.jpenilla.run-paper' version '2.3.1'
 }
 
-group = 'org.notionsmp'
-version = '1.0.0'
+
+group = project.group
+version = project.version
 
 repositories {
     mavenCentral()
-    maven {
-        name = "papermc-repo"
-        url = "https://repo.papermc.io/repository/maven-public/"
-    }
-    maven {
-        name = "sonatype"
-        url = "https://oss.sonatype.org/content/groups/public/"
-    }
-    maven{
-        name = "nexo"
-        url = "https://repo.nexomc.com/snapshots"
-    }
-    maven{
-        name = "libby"
-        url = "https://repo.alessiodp.com/releases"
-    }
+    maven { url 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url 'https://oss.sonatype.org/content/groups/public/' }
+    maven { url 'https://repo.nexomc.com/releases' }
+    maven { url 'https://repo.aikar.co/content/groups/aikar/' }
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.3-R0.1-SNAPSHOT")
-    implementation "net.kyori:adventure-text-minimessage:4.18.0"
-    implementation "com.nexomc:nexo:0.10.0-dev.5"
-    compileOnly("org.projectlombok:lombok:1.18.36")
-    annotationProcessor("org.projectlombok:lombok:1.18.36")
+    compileOnly("io.papermc.paper:paper-api:${paperapi}")
+    implementation("co.aikar:acf-paper:${paperacf}")
+
+    compileOnly("com.nexomc:nexo:${nexo}")
+
+    compileOnly("org.projectlombok:lombok:${lombok}")
+    annotationProcessor("org.projectlombok:lombok:${lombok}")
+}
+
+tasks {
+    runServer {
+        minecraftVersion("1.21.4")
+        jvmArgs("-Dcom.mojang.eula.agree=true")
+    }
+
+    shadowJar {
+        relocate("co.aikar.commands", "org.notionsmp.backroomsPlugin.lib.commands")
+        relocate("co.aikar.locales", "org.notionsmp.backroomsPlugin.lib.locales")
+    }
+
+    jar { enabled = false }
+    build { dependsOn(shadowJar) }
 }
 
 def targetJavaVersion = 21

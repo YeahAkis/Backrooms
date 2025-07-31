@@ -1,5 +1,5 @@
 name: BackroomsPlugin
-version: '1.0.0'
+version: ${version}
 main: org.notionsmp.backroomsPlugin.BackroomsPlugin
 api-version: '1.21'
 authors: [ Akis ]
