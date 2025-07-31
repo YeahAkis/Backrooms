@@ -31,4 +31,9 @@ public class BackroomsPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new EntityDamageListener(), this);
     }
+
+    @Override
+    public void onDisable() {
+        backroomsGenerator.stopGenerating();
+    }
 }

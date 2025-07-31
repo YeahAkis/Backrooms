@@ -8,18 +8,15 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.type.Slab;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.notionsmp.backroomsPlugin.BackroomsPlugin;
-import org.bukkit.configuration.file.FileConfiguration;
-
 import com.nexomc.nexo.api.NexoBlocks;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
 
 public class BackroomsGenerator {
 
@@ -27,6 +24,7 @@ public class BackroomsGenerator {
     private boolean generating = false;
     private final Set<Location> generatedChunks = new HashSet<>();
     private final Random random = new Random();
+    private World backroomsWorld;
 
     private boolean debugMode;
 
@@ -59,6 +57,8 @@ public class BackroomsGenerator {
     private String tileBlock;
 
     private int currentBackroomsYLevel;
+
+    private final Map<UUID, PlayerData> playerDataMap = new HashMap<>();
 
     public BackroomsGenerator() {
         loadConfig();
@@ -98,12 +98,14 @@ public class BackroomsGenerator {
         this.decorationBlocks = config.getStringList("backrooms.generator.blocks.backrooms.decorations");
 
         this.tileBlock = config.getString("backrooms.generator.blocks.poolrooms.tiles", "poolrooms_tiles");
-
     }
 
-    public void startGenerating(Player player, int backroomsYLevel) {
-        this.currentBackroomsYLevel = backroomsYLevel;
+    public void startGenerating() {
+        if (generating) return;
+
         generating = true;
+        createBackroomsWorld();
+
         new BukkitRunnable() {
             @Override
             public void run() {
@@ -112,17 +114,37 @@ public class BackroomsGenerator {
                     return;
                 }
 
-                Location location = player.getLocation().clone();
+                Set<Location> playersInBackroomsChunks = new HashSet<>();
+                if (backroomsWorld != null) {
+                    for (Player player : backroomsWorld.getPlayers()) {
+                        int chunkX = player.getLocation().getBlockX() >> 4;
+                        int chunkZ = player.getLocation().getBlockZ() >> 4;
+                        playersInBackroomsChunks.add(new Location(backroomsWorld, chunkX, 0, chunkZ));
+                    }
+                }
 
-                for (int dx = -generationRadius; dx <= generationRadius; dx++) {
-                    for (int dz = -generationRadius; dz <= generationRadius; dz++) {
-                        int chunkX = (location.getBlockX() >> 4) + dx;
-                        int chunkZ = (location.getBlockZ() >> 4) + dz;
-                        Location chunkLoc = new Location(location.getWorld(), chunkX, 0, chunkZ);
 
-                        if (!generatedChunks.contains(chunkLoc)) {
-                            generatedChunks.add(chunkLoc);
-                            generateBackrooms(location.getWorld(), chunkX * 16, chunkZ * 16, currentBackroomsYLevel);
+                if (playersInBackroomsChunks.isEmpty() && generatedChunks.isEmpty()) {
+                    int chunkX = 0;
+                    int chunkZ = 0;
+                    Location initialChunkLoc = new Location(backroomsWorld, chunkX, 0, chunkZ);
+                    if (!generatedChunks.contains(initialChunkLoc)) {
+                        generatedChunks.add(initialChunkLoc);
+                        generateBackrooms(backroomsWorld, chunkX * 16, chunkZ * 16, currentBackroomsYLevel);
+                    }
+                } else {
+                    for (Location playerChunk : playersInBackroomsChunks) {
+                        for (int dx = -generationRadius; dx <= generationRadius; dx++) {
+                            for (int dz = -generationRadius; dz <= generationRadius; dz++) {
+                                int chunkX = playerChunk.getBlockX() + dx;
+                                int chunkZ = playerChunk.getBlockZ() + dz;
+                                Location chunkLoc = new Location(backroomsWorld, chunkX, 0, chunkZ);
+
+                                if (!generatedChunks.contains(chunkLoc)) {
+                                    generatedChunks.add(chunkLoc);
+                                    generateBackrooms(backroomsWorld, chunkX * 16, chunkZ * 16, currentBackroomsYLevel);
+                                }
+                            }
                         }
                     }
                 }
@@ -133,13 +155,102 @@ public class BackroomsGenerator {
     public void stopGenerating() {
         generating = false;
         generatedChunks.clear();
+        // Create a copy of the key set to avoid ConcurrentModificationException
+        Set<UUID> playersToTeleport = new HashSet<>(playerDataMap.keySet());
+        for (UUID playerId : playersToTeleport) {
+            Player player = Bukkit.getPlayer(playerId);
+            if (player != null) {
+                escapeBackrooms(player);
+            }
+        }
+        playerDataMap.clear();
+        if (backroomsWorld != null) {
+            Bukkit.unloadWorld(backroomsWorld, false);
+            WorldDelete.deleteWorld(backroomsWorld.getWorldFolder());
+            backroomsWorld = null;
+        }
     }
 
-    public Location findSafeBackroomsLocation(Location location) {
-        Location backroomsLocation = new Location(location.getWorld(), location.getX(), currentBackroomsYLevel + 1, location.getZ());
+    public void teleportPlayerToBackrooms(Player player) {
+        if (!generating) return;
 
-        if (isLocationSafe(backroomsLocation)) {
-            return backroomsLocation;
+        if (!playerDataMap.containsKey(player.getUniqueId())) {
+            playerDataMap.put(player.getUniqueId(), new PlayerData(player));
+        }
+
+        Location safeLocation = findSafeBackroomsLocation(player.getLocation());
+        if (safeLocation != null) {
+            player.teleport(safeLocation);
+            player.setGameMode(GameMode.ADVENTURE);
+            player.setHealth(player.getMaxHealth());
+            player.setFoodLevel(20);
+            player.getInventory().clear();
+            player.setExp(0);
+            player.setLevel(0);
+            for (PotionEffect effect : player.getActivePotionEffects()) {
+                player.removePotionEffect(effect.getType());
+            }
+            player.playSound(player.getLocation(), "notion:music.level_0.enter", SoundCategory.MASTER, 1000000, 1);
+            BackroomsPlugin.getInstance().getLogger().info("Player teleported to a safe location in Backrooms.");
+        } else {
+            BackroomsPlugin.getInstance().getLogger().warning("No safe location found for teleportation in Backrooms!");
+        }
+    }
+
+    public void escapeBackrooms(Player player) {
+        if (!playerDataMap.containsKey(player.getUniqueId())) return;
+
+        PlayerData data = playerDataMap.remove(player.getUniqueId());
+
+        Location safeOriginalLocation = findSafeOverworldLocation(data.getOriginalLocation());
+        if (safeOriginalLocation != null) {
+            player.teleport(safeOriginalLocation);
+            player.setGameMode(data.getOriginalGameMode());
+            player.setHealth(data.getOriginalHealth());
+            player.setFoodLevel(data.getOriginalFoodLevel());
+            player.getInventory().setContents(data.getOriginalInventory());
+            player.setExp(data.getOriginalExp());
+            player.setLevel(data.getOriginalLevel());
+            for (PotionEffect effect : data.getOriginalPotionEffects()) {
+                player.addPotionEffect(effect);
+            }
+            player.sendMessage("You have escaped the Backrooms!");
+        } else {
+            player.sendMessage("Could not find a safe location to return you to. Spawning at world spawn.");
+            player.teleport(player.getWorld().getSpawnLocation());
+        }
+    }
+
+    private Location findSafeOverworldLocation(Location location) {
+        Location checkLocation = location.clone();
+        for (int i = 0; i < 256; i++) {
+            if (isLocationSafe(checkLocation)) {
+                return checkLocation;
+            }
+            checkLocation.add(0, 1, 0);
+        }
+        return null;
+    }
+
+    private Location findSafeBackroomsLocation(Location playerLocation) {
+        if (backroomsWorld == null) return null;
+
+        if (!generatedChunks.isEmpty()) {
+            List<Location> chunkList = new ArrayList<>(generatedChunks);
+            Location randomChunk = chunkList.get(random.nextInt(chunkList.size()));
+            Location backroomsLocation = new Location(backroomsWorld,
+                    randomChunk.getBlockX() * 16 + random.nextInt(16),
+                    currentBackroomsYLevel + 1,
+                    randomChunk.getBlockZ() * 16 + random.nextInt(16));
+
+            if (isLocationSafe(backroomsLocation)) {
+                return backroomsLocation;
+            }
+        }
+
+        Location fallbackLocation = new Location(backroomsWorld, 0, currentBackroomsYLevel + 1, 0);
+        if (isLocationSafe(fallbackLocation)) {
+            return fallbackLocation;
         }
 
         int radius = 1;
@@ -147,7 +258,10 @@ public class BackroomsGenerator {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     if (Math.abs(dx) == radius || Math.abs(dz) == radius) {
-                        Location checkLocation = backroomsLocation.clone().add(dx, 0, dz);
+                        Location checkLocation = new Location(backroomsWorld,
+                                fallbackLocation.getBlockX() + dx,
+                                currentBackroomsYLevel + 1,
+                                fallbackLocation.getBlockZ() + dz);
                         if (isLocationSafe(checkLocation)) {
                             return checkLocation;
                         }
@@ -443,6 +557,81 @@ public class BackroomsGenerator {
                 String chosenDecoration = decorationBlocks.get(random.nextInt(decorationBlocks.size()));
                 placeConfiguredBlock(world, decorationLoc, chosenDecoration);
             }
+        }
+    }
+
+    private void createBackroomsWorld() {
+        if (backroomsWorld != null) return;
+
+        WorldCreator wc = new WorldCreator("backrooms_world");
+        wc.environment(World.Environment.NORMAL);
+        wc.type(WorldType.FLAT);
+        wc.generator(new VoidWorldGenerator());
+        wc.generateStructures(false);
+        backroomsWorld = wc.createWorld();
+
+        if (backroomsWorld != null) {
+            backroomsWorld.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+            backroomsWorld.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+            backroomsWorld.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+            backroomsWorld.setTime(18000);
+            backroomsWorld.setDifficulty(Difficulty.PEACEFUL);
+        } else {
+            BackroomsPlugin.getInstance().getLogger().severe("Failed to create Backrooms world!");
+        }
+    }
+
+    private static class PlayerData {
+        private final Location originalLocation;
+        private final ItemStack[] originalInventory;
+        private final double originalHealth;
+        private final int originalFoodLevel;
+        private final GameMode originalGameMode;
+        private final float originalExp;
+        private final int originalLevel;
+        private final Collection<PotionEffect> originalPotionEffects;
+
+        public PlayerData(Player player) {
+            this.originalLocation = player.getLocation();
+            this.originalInventory = player.getInventory().getContents();
+            this.originalHealth = player.getHealth();
+            this.originalFoodLevel = player.getFoodLevel();
+            this.originalGameMode = player.getGameMode();
+            this.originalExp = player.getExp();
+            this.originalLevel = player.getLevel();
+            this.originalPotionEffects = new ArrayList<>(player.getActivePotionEffects());
+        }
+
+        public Location getOriginalLocation() {
+            return originalLocation;
+        }
+
+        public ItemStack[] getOriginalInventory() {
+            return originalInventory;
+        }
+
+        public double getOriginalHealth() {
+            return originalHealth;
+        }
+
+        public int getOriginalFoodLevel() {
+            return originalFoodLevel;
+        }
+
+        public GameMode getOriginalGameMode() {
+            return originalGameMode;
+        }
+
+        public float getOriginalExp() {
+            return originalExp;
+        }
+
+        public int getOriginalLevel() {
+            return originalLevel;
+        }
+
+        public Collection<PotionEffect> getOriginalPotionEffects() {
+            return originalPotionEffects;
         }
     }
 }

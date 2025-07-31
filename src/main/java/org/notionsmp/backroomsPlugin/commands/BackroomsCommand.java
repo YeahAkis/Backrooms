@@ -15,11 +15,9 @@ public class BackroomsCommand extends BaseCommand {
     MiniMessage MM = MiniMessage.miniMessage();
 
     @Subcommand("start")
-    @CommandCompletion("@players")
-    public void onStart(CommandSender sender, String target, int backroomsYLevel) {
-        Player targetPlayer = Bukkit.getPlayer(target);
+    public void onStart(CommandSender sender) {
         if (!BackroomsPlugin.getInstance().getBackroomsGenerator().isGenerating()) {
-            BackroomsPlugin.getInstance().getBackroomsGenerator().startGenerating(targetPlayer, backroomsYLevel);
+            BackroomsPlugin.getInstance().getBackroomsGenerator().startGenerating();
             sender.sendMessage("Backrooms generation started!");
         } else {
             sender.sendMessage("Generation is already running!");
@@ -41,5 +39,13 @@ public class BackroomsCommand extends BaseCommand {
         BackroomsPlugin.getInstance().getBackroomsGenerator().stopGenerating();
         BackroomsPlugin.getInstance().getBackroomsGenerator().loadConfig();
         sender.sendMessage(MM.deserialize("<green>Backrooms config reloaded!"));
+    }
+
+    @Default
+    @HelpCommand
+    public void onHelp(CommandSender sender) {
+        sender.sendMessage(MM.deserialize("<yellow>/backrooms start <white>- Starts the backrooms generation"));
+        sender.sendMessage(MM.deserialize("<yellow>/backrooms start <white>- Starts the backrooms generation"));
+        sender.sendMessage(MM.deserialize("<yellow>/backrooms reload <white>- Reloads the backrooms config"));
     }
 }
