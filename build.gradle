@@ -35,6 +35,8 @@ tasks {
     shadowJar {
         relocate("co.aikar.commands", "org.notionsmp.backroomsPlugin.lib.commands")
         relocate("co.aikar.locales", "org.notionsmp.backroomsPlugin.lib.locales")
+
+        archiveClassifier.set("")
     }
 
     jar { enabled = false }
