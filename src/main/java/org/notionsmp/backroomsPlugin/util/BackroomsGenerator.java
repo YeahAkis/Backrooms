@@ -123,31 +123,41 @@ public class BackroomsGenerator {
                     }
                 }
 
-
+                List<Location> chunksToGenerate = new ArrayList<>();
                 if (playersInBackroomsChunks.isEmpty() && generatedChunks.isEmpty()) {
-                    int chunkX = 0;
-                    int chunkZ = 0;
-                    Location initialChunkLoc = new Location(backroomsWorld, chunkX, 0, chunkZ);
-                    if (!generatedChunks.contains(initialChunkLoc)) {
-                        generatedChunks.add(initialChunkLoc);
-                        generateBackrooms(backroomsWorld, chunkX * 16, chunkZ * 16, currentBackroomsYLevel);
-                    }
+                    Location initialChunkLoc = new Location(backroomsWorld, 0, 0, 0);
+                    chunksToGenerate.add(initialChunkLoc);
                 } else {
                     for (Location playerChunk : playersInBackroomsChunks) {
                         for (int dx = -generationRadius; dx <= generationRadius; dx++) {
                             for (int dz = -generationRadius; dz <= generationRadius; dz++) {
-                                int chunkX = playerChunk.getBlockX() + dx;
-                                int chunkZ = playerChunk.getBlockZ() + dz;
-                                Location chunkLoc = new Location(backroomsWorld, chunkX, 0, chunkZ);
-
+                                Location chunkLoc = new Location(
+                                        backroomsWorld,
+                                        playerChunk.getBlockX() + dx,
+                                        0,
+                                        playerChunk.getBlockZ() + dz
+                                );
                                 if (!generatedChunks.contains(chunkLoc)) {
-                                    generatedChunks.add(chunkLoc);
-                                    generateBackrooms(backroomsWorld, chunkX * 16, chunkZ * 16, currentBackroomsYLevel);
+                                    chunksToGenerate.add(chunkLoc);
                                 }
                             }
                         }
                     }
                 }
+
+                if (chunksToGenerate.isEmpty()) return;
+
+                new BukkitRunnable() {
+                    @Override
+                    public void run() {
+                        for (Location chunkLoc : chunksToGenerate) {
+                            int chunkX = chunkLoc.getBlockX();
+                            int chunkZ = chunkLoc.getBlockZ();
+                            generatedChunks.add(chunkLoc);
+                            generateBackrooms(backroomsWorld, chunkX * 16, chunkZ * 16, currentBackroomsYLevel);
+                        }
+                    }
+                }.runTask(BackroomsPlugin.getInstance());
             }
         }.runTaskTimerAsynchronously(BackroomsPlugin.getInstance(), 0L, 20L);
     }
@@ -164,10 +174,10 @@ public class BackroomsGenerator {
             }
         }
         playerDataMap.clear();
-        Bukkit.getWorld("backrooms").getPlayers().forEach(player -> {
-            player.teleportAsync(player.getRespawnLocation() != null ? player.getRespawnLocation() : Bukkit.getWorlds().getFirst().getSpawnLocation());
-        });
         if (backroomsWorld != null) {
+            backroomsWorld.getPlayers().forEach(player -> {
+                player.teleportAsync(player.getRespawnLocation() != null ? player.getRespawnLocation() : Bukkit.getWorlds().getFirst().getSpawnLocation());
+            });
             Bukkit.unloadWorld(backroomsWorld, false);
             WorldDelete.deleteWorld(backroomsWorld.getWorldFolder());
             backroomsWorld = null;
