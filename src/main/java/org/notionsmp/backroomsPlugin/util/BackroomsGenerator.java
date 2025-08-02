@@ -149,7 +149,7 @@ public class BackroomsGenerator {
                     }
                 }
             }
-        }.runTaskTimer(BackroomsPlugin.getInstance(), 0L, 20L);
+        }.runTaskTimerAsynchronously(BackroomsPlugin.getInstance(), 0L, 20L);
     }
 
     public void stopGenerating() {
@@ -164,6 +164,9 @@ public class BackroomsGenerator {
             }
         }
         playerDataMap.clear();
+        Bukkit.getWorld("backrooms").getPlayers().forEach(player -> {
+            player.teleportAsync(player.getRespawnLocation() != null ? player.getRespawnLocation() : Bukkit.getWorlds().getFirst().getSpawnLocation());
+        });
         if (backroomsWorld != null) {
             Bukkit.unloadWorld(backroomsWorld, false);
             WorldDelete.deleteWorld(backroomsWorld.getWorldFolder());
