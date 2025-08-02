@@ -3,9 +3,7 @@ package org.notionsmp.backroomsPlugin.commands;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.notionsmp.backroomsPlugin.BackroomsPlugin;
 
 @CommandAlias("backrooms")
