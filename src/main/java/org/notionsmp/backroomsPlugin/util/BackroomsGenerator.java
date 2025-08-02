@@ -581,6 +581,7 @@ public class BackroomsGenerator {
         }
     }
 
+    @Getter
     private static class PlayerData {
         private final Location originalLocation;
         private final ItemStack[] originalInventory;
@@ -600,38 +601,6 @@ public class BackroomsGenerator {
             this.originalExp = player.getExp();
             this.originalLevel = player.getLevel();
             this.originalPotionEffects = new ArrayList<>(player.getActivePotionEffects());
-        }
-
-        public Location getOriginalLocation() {
-            return originalLocation;
-        }
-
-        public ItemStack[] getOriginalInventory() {
-            return originalInventory;
-        }
-
-        public double getOriginalHealth() {
-            return originalHealth;
-        }
-
-        public int getOriginalFoodLevel() {
-            return originalFoodLevel;
-        }
-
-        public GameMode getOriginalGameMode() {
-            return originalGameMode;
-        }
-
-        public float getOriginalExp() {
-            return originalExp;
-        }
-
-        public int getOriginalLevel() {
-            return originalLevel;
-        }
-
-        public Collection<PotionEffect> getOriginalPotionEffects() {
-            return originalPotionEffects;
         }
     }
 }
