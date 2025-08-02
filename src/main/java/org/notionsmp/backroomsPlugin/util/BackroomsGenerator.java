@@ -563,7 +563,7 @@ public class BackroomsGenerator {
     private void createBackroomsWorld() {
         if (backroomsWorld != null) return;
 
-        WorldCreator wc = new WorldCreator("backrooms_world");
+        WorldCreator wc = new WorldCreator("backrooms");
         wc.environment(World.Environment.NORMAL);
         wc.type(WorldType.FLAT);
         wc.generator(new VoidWorldGenerator());
@@ -575,7 +575,7 @@ public class BackroomsGenerator {
             backroomsWorld.setGameRule(GameRule.DO_MOB_SPAWNING, false);
             backroomsWorld.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
             backroomsWorld.setTime(18000);
-            backroomsWorld.setDifficulty(Difficulty.PEACEFUL);
+            backroomsWorld.setDifficulty(Difficulty.EASY);
         } else {
             BackroomsPlugin.getInstance().getLogger().severe("Failed to create Backrooms world!");
         }

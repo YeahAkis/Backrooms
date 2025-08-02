@@ -29,7 +29,7 @@ public class EntityDamageListener implements Listener {
         if (!BackroomsPlugin.getInstance().getBackroomsGenerator().isGenerating()) return;
 
         Player player = event.getEntity();
-        if (!player.getWorld().getName().equals("backrooms_world")) return;
+        if (!player.getWorld().getName().equals("backrooms")) return;
         event.setCancelled(true);
         player.setHealth(player.getMaxHealth());
         player.setFoodLevel(20);
