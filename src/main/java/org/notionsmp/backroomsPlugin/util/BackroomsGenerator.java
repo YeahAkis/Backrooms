@@ -165,7 +165,6 @@ public class BackroomsGenerator {
     public void stopGenerating() {
         generating = false;
         generatedChunks.clear();
-        // Create a copy of the key set to avoid ConcurrentModificationException
         Set<UUID> playersToTeleport = new HashSet<>(playerDataMap.keySet());
         for (UUID playerId : playersToTeleport) {
             Player player = Bukkit.getPlayer(playerId);
