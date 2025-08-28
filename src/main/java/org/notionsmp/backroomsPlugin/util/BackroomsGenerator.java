@@ -190,7 +190,7 @@ public class BackroomsGenerator {
             playerDataMap.put(player.getUniqueId(), new PlayerData(player));
         }
 
-        Location safeLocation = findSafeBackroomsLocation(player.getLocation());
+        Location safeLocation = findSafeBackroomsLocation();
         if (safeLocation != null) {
             player.teleport(safeLocation);
             player.setGameMode(GameMode.ADVENTURE);
@@ -244,7 +244,7 @@ public class BackroomsGenerator {
         return null;
     }
 
-    private Location findSafeBackroomsLocation(Location playerLocation) {
+    private Location findSafeBackroomsLocation() {
         if (backroomsWorld == null) return null;
 
         if (!generatedChunks.isEmpty()) {
