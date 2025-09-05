@@ -40,10 +40,6 @@ public class BackroomsGenerator {
     private int decorationMinCount;
     private int decorationMaxCount;
     private int decorationSpawnRadius;
-    private int poolroomsSize;
-    private int poolroomsWallHeight;
-    private double poolroomsWaterFillChance;
-    private int poolroomsPillarSpacing;
     private int officeSize;
     private int officeWallSpacing;
 
@@ -53,8 +49,6 @@ public class BackroomsGenerator {
     private String wallBlock;
     private String lightBlock;
     private List<String> decorationBlocks;
-
-    private String tileBlock;
 
     private int currentBackroomsYLevel;
 
@@ -83,10 +77,6 @@ public class BackroomsGenerator {
         this.decorationMinCount = ConfigKey.DECORATION_MIN_COUNT.getInt(config);
         this.decorationMaxCount = ConfigKey.DECORATION_MAX_COUNT.getInt(config);
         this.decorationSpawnRadius = ConfigKey.DECORATION_SPAWN_RADIUS.getInt(config);
-        this.poolroomsSize = ConfigKey.POOLROOMS_SIZE.getInt(config);
-        this.poolroomsWallHeight = ConfigKey.POOLROOMS_WALL_HEIGHT.getInt(config);
-        this.poolroomsWaterFillChance = ConfigKey.POOLROOMS_WATER_FILL_CHANCE.getDouble(config);
-        this.poolroomsPillarSpacing = ConfigKey.POOLROOMS_PILLAR_SPACING.getInt(config);
         this.officeSize = ConfigKey.OFFICE_SIZE.getInt(config);
         this.officeWallSpacing = ConfigKey.OFFICE_WALL_SPACING.getInt(config);
 
@@ -96,8 +86,6 @@ public class BackroomsGenerator {
         this.wallBlock = ConfigKey.WALL_BLOCK.getString(config);
         this.lightBlock = ConfigKey.LIGHT_BLOCK.getString(config);
         this.decorationBlocks = config.getStringList("backrooms.generator.blocks.backrooms.decorations");
-
-        this.tileBlock = ConfigKey.TILE_BLOCK.getString(config);
     }
 
     public void startGenerating() {
