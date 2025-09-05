@@ -7,10 +7,10 @@ import java.util.List;
 public enum ConfigKey {
     // Debug
     DEBUG("backrooms.debug", false),
+    ENTER_SOUND("backrooms.entry_sound", "notion:music.level_0.enter"),
 
     // Generator settings
     DEFAULT_Y_LEVEL("backrooms.generator.default_y_level", 232),
-    POOLROOMS_OFFSET("backrooms.generator.poolrooms_offset", 64),
     GENERATION_RADIUS("backrooms.generator.generation_radius", 4),
     WALL_HEIGHT("backrooms.generator.wall_height", 4),
     ROOM_SIZE("backrooms.generator.room_size", 6),

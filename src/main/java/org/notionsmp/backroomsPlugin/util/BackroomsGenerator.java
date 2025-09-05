@@ -27,9 +27,9 @@ public class BackroomsGenerator {
     private World backroomsWorld;
 
     private boolean debugMode;
+    private String entrySound;
 
     private int defaultBackroomsYLevel;
-    private int poolroomsOffset;
     private int generationRadius;
     private int defaultWallHeight;
     private int defaultRoomSize;
@@ -64,9 +64,9 @@ public class BackroomsGenerator {
         FileConfiguration config = BackroomsPlugin.getInstance().getConfig();
 
         this.debugMode = ConfigKey.DEBUG.getBoolean(config);
+        this.entrySound = ConfigKey.ENTER_SOUND.getString(config);
 
         this.defaultBackroomsYLevel = ConfigKey.DEFAULT_Y_LEVEL.getInt(config);
-        this.poolroomsOffset = ConfigKey.POOLROOMS_OFFSET.getInt(config);
         this.generationRadius = ConfigKey.GENERATION_RADIUS.getInt(config);
         this.defaultWallHeight = ConfigKey.WALL_HEIGHT.getInt(config);
         this.defaultRoomSize = ConfigKey.ROOM_SIZE.getInt(config);
@@ -190,7 +190,7 @@ public class BackroomsGenerator {
             for (PotionEffect effect : player.getActivePotionEffects()) {
                 player.removePotionEffect(effect.getType());
             }
-            player.playSound(player.getLocation(), "notion:music.level_0.enter", SoundCategory.MASTER, 1000000, 1);
+            player.playSound(player.getLocation(), entrySound, SoundCategory.MASTER, 1, 1);
             BackroomsPlugin.getInstance().getLogger().info("Player teleported to a safe location in Backrooms.");
         } else {
             BackroomsPlugin.getInstance().getLogger().warning("No safe location found for teleportation in Backrooms!");

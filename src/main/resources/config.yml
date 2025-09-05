@@ -1,5 +1,6 @@
 backrooms:
   debug: false
+  entry_sound: notion:music.level_0.enter
   generator:
     # Default Y-level for Backrooms generation
     default_y_level: 232
