@@ -27,15 +27,6 @@ backrooms:
       max_count: 3
       # Radius within the room for decoration spawning
       spawn_radius: 6
-    poolrooms:
-      # Size of Poolrooms sections
-      size: 32
-      # Wall height for Poolrooms
-      wall_height: 10
-      # Chance (0.0-100.0) for water to fill a block in Poolrooms
-      water_fill_chance: 50.0 # This was 0.5 in the code, which is 50%
-      # Spacing for pillars/walls in Poolrooms
-      pillar_spacing: 8
     office:
       # Size of Office Space sections
       size: 32
@@ -54,5 +45,3 @@ backrooms:
           - RED_MUSHROOM
           - BROWN_MUSHROOM
           - REDSTONE_WIRE
-      poolrooms:
-        tiles: poolrooms_tiles
