@@ -69,35 +69,35 @@ public class BackroomsGenerator {
         BackroomsPlugin.getInstance().reloadConfig();
         FileConfiguration config = BackroomsPlugin.getInstance().getConfig();
 
-        this.debugMode = config.getBoolean("backrooms.debug", false);
+        this.debugMode = ConfigKey.DEBUG.getBoolean(config);
 
-        this.defaultBackroomsYLevel = config.getInt("backrooms.generator.default_y_level", 232);
-        this.poolroomsOffset = config.getInt("backrooms.generator.poolrooms_offset", 64);
-        this.generationRadius = config.getInt("backrooms.generator.generation_radius", 4);
-        this.defaultWallHeight = config.getInt("backrooms.generator.wall_height", 4);
-        this.defaultRoomSize = config.getInt("backrooms.generator.room_size", 6);
-        this.officeChance = config.getDouble("backrooms.generator.chances.office", 0.5);
-        this.emptyChance = config.getDouble("backrooms.generator.chances.empty", 2.5);
-        this.pillarChance = config.getDouble("backrooms.generator.chances.pillar", 0.75);
-        this.decorationChance = config.getDouble("backrooms.generator.chances.decoration", 10.0);
-        this.decorationMinCount = config.getInt("backrooms.generator.decoration.min_count", 1);
-        this.decorationMaxCount = config.getInt("backrooms.generator.decoration.max_count", 3);
-        this.decorationSpawnRadius = config.getInt("backrooms.generator.decoration.spawn_radius", 6);
-        this.poolroomsSize = config.getInt("backrooms.generator.poolrooms.size", 32);
-        this.poolroomsWallHeight = config.getInt("backrooms.generator.poolrooms.wall_height", 10);
-        this.poolroomsWaterFillChance = config.getDouble("backrooms.generator.poolrooms.water_fill_chance", 50.0);
-        this.poolroomsPillarSpacing = config.getInt("backrooms.generator.poolrooms.pillar_spacing", 8);
-        this.officeSize = config.getInt("backrooms.generator.office.size", 32);
-        this.officeWallSpacing = config.getInt("backrooms.generator.office.wall_spacing", 8);
+        this.defaultBackroomsYLevel = ConfigKey.DEFAULT_Y_LEVEL.getInt(config);
+        this.poolroomsOffset = ConfigKey.POOLROOMS_OFFSET.getInt(config);
+        this.generationRadius = ConfigKey.GENERATION_RADIUS.getInt(config);
+        this.defaultWallHeight = ConfigKey.WALL_HEIGHT.getInt(config);
+        this.defaultRoomSize = ConfigKey.ROOM_SIZE.getInt(config);
+        this.officeChance = ConfigKey.OFFICE_CHANCE.getDouble(config);
+        this.emptyChance = ConfigKey.EMPTY_CHANCE.getDouble(config);
+        this.pillarChance = ConfigKey.PILLAR_CHANCE.getDouble(config);
+        this.decorationChance = ConfigKey.DECORATION_CHANCE.getDouble(config);
+        this.decorationMinCount = ConfigKey.DECORATION_MIN_COUNT.getInt(config);
+        this.decorationMaxCount = ConfigKey.DECORATION_MAX_COUNT.getInt(config);
+        this.decorationSpawnRadius = ConfigKey.DECORATION_SPAWN_RADIUS.getInt(config);
+        this.poolroomsSize = ConfigKey.POOLROOMS_SIZE.getInt(config);
+        this.poolroomsWallHeight = ConfigKey.POOLROOMS_WALL_HEIGHT.getInt(config);
+        this.poolroomsWaterFillChance = ConfigKey.POOLROOMS_WATER_FILL_CHANCE.getDouble(config);
+        this.poolroomsPillarSpacing = ConfigKey.POOLROOMS_PILLAR_SPACING.getInt(config);
+        this.officeSize = ConfigKey.OFFICE_SIZE.getInt(config);
+        this.officeWallSpacing = ConfigKey.OFFICE_WALL_SPACING.getInt(config);
 
-        this.floorBlock = config.getString("backrooms.generator.blocks.backrooms.floor", "level_0_carpet");
-        this.ceilingBlock = config.getString("backrooms.generator.blocks.backrooms.ceiling", "level_0_ceiling");
-        this.wallTrimBlock = config.getString("backrooms.generator.blocks.backrooms.wall_trim", "level_0_wall_trim");
-        this.wallBlock = config.getString("backrooms.generator.blocks.backrooms.wall", "level_0_wall");
-        this.lightBlock = config.getString("backrooms.generator.blocks.backrooms.light", "SEA_LANTERN");
+        this.floorBlock = ConfigKey.FLOOR_BLOCK.getString(config);
+        this.ceilingBlock = ConfigKey.CEILING_BLOCK.getString(config);
+        this.wallTrimBlock = ConfigKey.WALL_TRIM_BLOCK.getString(config);
+        this.wallBlock = ConfigKey.WALL_BLOCK.getString(config);
+        this.lightBlock = ConfigKey.LIGHT_BLOCK.getString(config);
         this.decorationBlocks = config.getStringList("backrooms.generator.blocks.backrooms.decorations");
 
-        this.tileBlock = config.getString("backrooms.generator.blocks.poolrooms.tiles", "poolrooms_tiles");
+        this.tileBlock = ConfigKey.TILE_BLOCK.getString(config);
     }
 
     public void startGenerating() {
