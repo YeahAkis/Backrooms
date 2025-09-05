@@ -448,57 +448,6 @@ public class BackroomsGenerator {
         }
     }
 
-    private void generatePoolrooms(World world, int startX, int startZ, int backroomsYLevel) {
-
-        int poolroomsYLevel = backroomsYLevel - poolroomsOffset;
-        if (poolroomsYLevel < 0) {
-            poolroomsYLevel = backroomsYLevel + poolroomsOffset;
-        }
-
-        int poolSize = this.poolroomsSize;
-        int wallHeight = this.poolroomsWallHeight;
-
-        for (int x = startX; x < startX + poolSize; x++) {
-            for (int z = startZ; z < startZ + poolSize; z++) {
-                placeConfiguredBlock(world, new Location(world, x, poolroomsYLevel, z), tileBlock);
-                placeConfiguredBlock(world, new Location(world, x, poolroomsYLevel + wallHeight, z), tileBlock);
-
-                for (int y = poolroomsYLevel + 1; y < poolroomsYLevel + wallHeight; y++) {
-                    world.getBlockAt(x, y, z).setType(Material.AIR);
-                }
-
-                if (random.nextDouble() * 100 < poolroomsWaterFillChance) {
-                    world.getBlockAt(x, poolroomsYLevel + 1, z).setType(Material.WATER);
-                }
-            }
-        }
-
-        for (int x = startX; x < startX + poolSize; x += poolroomsPillarSpacing) {
-            for (int z = startZ; z < startZ + poolSize; z += poolroomsPillarSpacing) {
-                if (random.nextBoolean()) {
-                    for (int i = 0; i < 4; i++) {
-                        for (int y = poolroomsYLevel + 1; y < poolroomsYLevel + wallHeight; y++) {
-                            placeConfiguredBlock(world, new Location(world, x + i, y, z), tileBlock);
-                        }
-                    }
-                } else {
-                    for (int i = 0; i < 4; i++) {
-                        for (int y = poolroomsYLevel + 1; y < poolroomsYLevel + wallHeight; y++) {
-                            placeConfiguredBlock(world, new Location(world, x, y, z + i), tileBlock);
-                        }
-                    }
-                }
-            }
-        }
-
-        for (int x = startX; x < startX + poolSize; x += 4) {
-            for (int z = startZ; z < startZ + poolSize; z += 4) {
-                Location loc = new Location(world, x, poolroomsYLevel + wallHeight, z);
-                placeConfiguredBlock(world, loc, lightBlock);
-            }
-        }
-    }
-
     private void generateOfficeSpace(World world, int startX, int startZ, int height, int wallHeight) {
 
         int officeSize = this.officeSize;
